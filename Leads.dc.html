@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<style>
+#dc-nav{position:fixed;top:0;left:0;right:0;height:44px;background:#0f2942;display:flex;align-items:center;padding:0 20px;gap:4px;z-index:9999;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+#dc-nav .dc-brand{font:800 13px/1 system-ui;letter-spacing:.14em;color:#fff;margin-right:16px;text-decoration:none;}
+#dc-nav .dc-sep{width:1px;height:18px;background:rgba(255,255,255,.12);margin:0 12px;}
+#dc-nav a.dc-link{text-decoration:none;font:500 12px system-ui;color:#93a7bd;padding:6px 11px;border-radius:6px;transition:background .12s,color .12s;}
+#dc-nav a.dc-link:hover{background:#15314d;color:#cfe0f0;}
+#dc-nav a.dc-link.active{background:#19395a;color:#fff;font-weight:600;}
+</style>
+</head>
+<body>
+<nav id="dc-nav">
+  <a href="index.html" class="dc-brand">CAPRAE</a>
+  <div class="dc-sep"></div>
+  <a href="index.html" class="dc-link">Dashboard</a>
+  <a href="Leads.dc.html" class="dc-link active">Leads</a>
+  <a href="Engagements.dc.html" class="dc-link">Engagements</a>
+  <a href="Reports.dc.html" class="dc-link">Reports</a>
+  <a href="Lead Detail.dc.html" class="dc-link">Lead Detail</a>
+</nav>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;color:#0f2942;}
+  *{box-sizing:border-box;}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:5px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+
+<div style="position:absolute;left:80px;top:58px;width:1000px">
+  <div style="font:700 23px/1.1 system-ui;color:#0f2942">Leads — weekly batch explorations</div>
+  <div style="font:400 14px/1.4 system-ui;color:#64748b;margin-top:5px">100 new leads land each week. 5 ways to handle the weekly rhythm — every option defaults to the current week (Jun 22) and lets you search across all weeks.</div>
+</div>
+
+<div style="position:absolute;left:2840px;top:200px;width:240px;background:#fef4a8;padding:15px;font:400 12px/1.55 system-ui;color:#5a4a10;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(-1.1deg);border-radius:2px">These frames show the <b>page body only</b> — the Caprae sidebar + top bar wrap around them, same as the Dashboard. Week switching and filters are live; click any row to open the lead.</div>
+
+<!-- ===== OPTION 1 — WEEK TABS ===== -->
+<div style="position:absolute;left:80px;top:170px;width:860px">
+  <div data-drags-parent="1" style="position:absolute;top:-26px;left:2px;font:600 12px system-ui;color:#475569">Option 1 — Horizontal week tabs</div>
+  <div data-screen-label="Leads / Option 1 (week tabs)" style="height:700px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,41,66,.12),0 10px 26px rgba(15,41,66,.06);display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:20px 22px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px">
+        <div style="font:700 18px system-ui;color:#0f2942">Leads</div>
+        <div style="display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;width:230px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><span style="font:400 12px system-ui;color:#94a3b8">Search all leads…</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;border-bottom:1px solid #e2e8f0">
+        <button onClick="{{ w1prev }}" style="border:none;background:none;color:#94a3b8;font:600 15px system-ui;cursor:pointer;padding:4px 6px">◀</button>
+        <sc-for list="{{ weekTabs1 }}" as="t" hint-placeholder-count="3"><div onClick="{{ t.pick }}" style="padding:9px 14px;font:600 13px system-ui;color:{{ t.color }};border-bottom:2px solid {{ t.bar }};cursor:pointer;white-space:nowrap">Week of {{ t.label }}</div></sc-for>
+        <button onClick="{{ w1next }}" style="border:none;background:none;color:#94a3b8;font:600 15px system-ui;cursor:pointer;padding:4px 6px">▶</button>
+        <span style="margin-left:auto;font:500 12px system-ui;color:#94a3b8">100 delivered · {{ count1 }} shown</span>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:0 22px 18px">
+      <div style="display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;padding:11px 12px;position:sticky;top:0;background:#fff"><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Company</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Owner</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Location</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Industry</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Status</span></div>
+      <sc-for list="{{ list1 }}" as="r" hint-placeholder-count="8">
+        <a href="Lead Detail.dc.html" style="text-decoration:none;display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid #f1f5f9;cursor:pointer" style-hover="background:#f8fafc"><span style="font:600 13px system-ui;color:#0f2942;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.company }}</span><span style="font:400 12px system-ui;color:#475569">{{ r.owner }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.loc }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.industry }}</span><span style="justify-self:start;font:700 9px/1 system-ui;letter-spacing:.03em;text-transform:uppercase;background:{{ r.pillBg }};color:{{ r.pillFg }};padding:4px 8px;border-radius:20px">{{ r.status }}</span></a>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPTION 2 — WEEK DROPDOWN ===== -->
+<div style="position:absolute;left:1030px;top:170px;width:860px">
+  <div data-drags-parent="1" style="position:absolute;top:-26px;left:2px;font:600 12px system-ui;color:#475569">Option 2 — Week dropdown selector</div>
+  <div data-screen-label="Leads / Option 2 (dropdown)" style="height:700px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,41,66,.12),0 10px 26px rgba(15,41,66,.06);display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:20px 22px 16px;border-bottom:1px solid #e2e8f0">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px">
+        <div><div style="font:700 18px system-ui;color:#0f2942">Leads</div><div style="font:400 12px system-ui;color:#64748b;margin-top:2px">100 delivered this period · {{ count2 }} shown</div></div>
+        <div style="display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;width:210px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><span style="font:400 12px system-ui;color:#94a3b8">Search all leads…</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font:600 12px system-ui;color:#475569">Showing week:</span>
+        <select onChange="{{ setW2 }}" style="appearance:none;background:#fff url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748b%22 stroke-width=%223%22><polyline points=%226 9 12 15 18 9%22/></svg>') no-repeat right 12px center;border:1px solid #cbd5e1;border-radius:9px;padding:9px 36px 9px 14px;font:600 13px system-ui;color:#0f2942;cursor:pointer;min-width:220px">
+          <option value="0">Week of Jun 22 (current)</option>
+          <option value="1">Week of Jun 15</option>
+          <option value="2">Week of Jun 8</option>
+        </select>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:0 22px 18px">
+      <div style="display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;padding:11px 12px;position:sticky;top:0;background:#fff"><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Company</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Owner</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Location</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Industry</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Status</span></div>
+      <sc-for list="{{ list2 }}" as="r" hint-placeholder-count="8">
+        <a href="Lead Detail.dc.html" style="text-decoration:none;display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid #f1f5f9;cursor:pointer" style-hover="background:#f8fafc"><span style="font:600 13px system-ui;color:#0f2942;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.company }}</span><span style="font:400 12px system-ui;color:#475569">{{ r.owner }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.loc }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.industry }}</span><span style="justify-self:start;font:700 9px/1 system-ui;letter-spacing:.03em;text-transform:uppercase;background:{{ r.pillBg }};color:{{ r.pillFg }};padding:4px 8px;border-radius:20px">{{ r.status }}</span></a>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPTION 3 — CONTINUOUS TABLE + CHIPS ===== -->
+<div style="position:absolute;left:1980px;top:170px;width:860px">
+  <div data-drags-parent="1" style="position:absolute;top:-26px;left:2px;font:600 12px system-ui;color:#475569">Option 3 — Continuous table, "Week added" + filter chips</div>
+  <div data-screen-label="Leads / Option 3 (continuous + chips)" style="height:700px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,41,66,.12),0 10px 26px rgba(15,41,66,.06);display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:20px 22px 16px;border-bottom:1px solid #e2e8f0">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px">
+        <div style="font:700 18px system-ui;color:#0f2942">All Leads</div>
+        <div style="display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;width:210px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><span style="font:400 12px system-ui;color:#94a3b8">Search…</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <sc-for list="{{ chips3 }}" as="c" hint-placeholder-count="3"><div onClick="{{ c.pick }}" style="padding:7px 14px;border-radius:20px;font:600 12px system-ui;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};cursor:pointer">{{ c.label }}</div></sc-for>
+        <span style="margin-left:auto;font:500 12px system-ui;color:#94a3b8">{{ count3 }} leads</span>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:0 22px 18px">
+      <div style="display:grid;grid-template-columns:1.6fr 1.1fr .9fr .9fr .8fr .8fr;gap:10px;padding:11px 12px;position:sticky;top:0;background:#fff"><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Company</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Owner</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Location</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Industry</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Week added</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Status</span></div>
+      <sc-for list="{{ list3 }}" as="r" hint-placeholder-count="10">
+        <a href="Lead Detail.dc.html" style="text-decoration:none;display:grid;grid-template-columns:1.6fr 1.1fr .9fr .9fr .8fr .8fr;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid #f1f5f9;cursor:pointer" style-hover="background:#f8fafc"><span style="font:600 13px system-ui;color:#0f2942;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.company }}</span><span style="font:400 12px system-ui;color:#475569">{{ r.owner }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.loc }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.industry }}</span><span style="font:500 12px system-ui;color:#1d72b8">{{ r.week }}</span><span style="justify-self:start;font:700 9px/1 system-ui;letter-spacing:.03em;text-transform:uppercase;background:{{ r.pillBg }};color:{{ r.pillFg }};padding:4px 8px;border-radius:20px">{{ r.status }}</span></a>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPTION 4 — BATCH / COHORT CARDS ===== -->
+<div style="position:absolute;left:80px;top:1010px;width:860px">
+  <div data-drags-parent="1" style="position:absolute;top:-26px;left:2px;font:600 12px system-ui;color:#475569">Option 4 — Weekly batch cards (expandable cohorts)</div>
+  <div data-screen-label="Leads / Option 4 (batch cards)" style="height:700px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,41,66,.12),0 10px 26px rgba(15,41,66,.06);display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:20px 22px 16px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:14px">
+      <div style="font:700 18px system-ui;color:#0f2942">Leads by weekly drop</div>
+      <div style="display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;width:210px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><span style="font:400 12px system-ui;color:#94a3b8">Search all leads…</span></div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:16px 22px 18px;display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ batches4 }}" as="b" hint-placeholder-count="3">
+        <div style="border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">
+          <div onClick="{{ b.toggle }}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;background:{{ b.headBg }}" style-hover="background:#f8fafc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ b.caret }};transition:transform .15s"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <div style="flex:1"><span style="font:700 14px system-ui;color:#0f2942">Week of {{ b.label }}</span> <span style="font:500 12px system-ui;color:#94a3b8;margin-left:6px">{{ b.tag }}</span></div>
+            <div style="display:flex;gap:7px"><span style="font:600 11px system-ui;color:#64748b">100 leads</span><span style="font:700 10px/1 system-ui;background:#dcfce7;color:#15803d;padding:4px 9px;border-radius:20px">{{ b.interested }} interested</span></div>
+          </div>
+          <sc-if value="{{ b.isOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="border-top:1px solid #f1f5f9">
+              <sc-for list="{{ b.leads }}" as="r" hint-placeholder-count="5">
+                <a href="Lead Detail.dc.html" style="text-decoration:none;display:grid;grid-template-columns:1.7fr 1.2fr 1fr .9fr;gap:10px;align-items:center;padding:10px 18px;border-top:1px solid #f8fafc;cursor:pointer" style-hover="background:#fbfcfe"><span style="font:600 13px system-ui;color:#0f2942">{{ r.company }}</span><span style="font:400 12px system-ui;color:#475569">{{ r.owner }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.loc }}</span><span style="justify-self:start;font:700 9px/1 system-ui;letter-spacing:.03em;text-transform:uppercase;background:{{ r.pillBg }};color:{{ r.pillFg }};padding:4px 8px;border-radius:20px">{{ r.status }}</span></a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPTION 5 — TIMELINE RAIL ===== -->
+<div style="position:absolute;left:1030px;top:1010px;width:1000px">
+  <div data-drags-parent="1" style="position:absolute;top:-26px;left:2px;font:600 12px system-ui;color:#475569">Option 5 — Week timeline rail + table</div>
+  <div data-screen-label="Leads / Option 5 (timeline rail)" style="height:700px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,41,66,.12),0 10px 26px rgba(15,41,66,.06);display:flex;overflow:hidden">
+    <div style="width:218px;flex:0 0 218px;border-right:1px solid #e2e8f0;background:#fbfcfe;display:flex;flex-direction:column;padding:18px 0">
+      <div style="font:600 10px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;padding:0 18px 12px">Timeline</div>
+      <sc-for list="{{ rail5 }}" as="t" hint-placeholder-count="3">
+        <div onClick="{{ t.pick }}" style="position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 18px;cursor:pointer;background:{{ t.bg }};border-left:3px solid {{ t.bar }}" style-hover="background:#f1f5f9">
+          <span style="font:600 13px system-ui;color:{{ t.titleColor }}">Week of {{ t.label }}</span>
+          <span style="font:500 11px system-ui;color:#94a3b8">100 leads · {{ t.interested }} interested</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div style="padding:20px 22px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:14px">
+        <div><div style="font:700 18px system-ui;color:#0f2942">Week of {{ week5 }}</div><div style="font:400 12px system-ui;color:#64748b;margin-top:2px">{{ count5 }} of 100 leads worked</div></div>
+        <div style="display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;width:190px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><span style="font:400 12px system-ui;color:#94a3b8">Search…</span></div>
+      </div>
+      <div style="flex:1;overflow:auto;padding:0 22px 18px">
+        <div style="display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;padding:11px 12px;position:sticky;top:0;background:#fff"><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Company</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Owner</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Location</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Industry</span><span style="font:600 10px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8">Status</span></div>
+        <sc-for list="{{ list5 }}" as="r" hint-placeholder-count="8">
+          <a href="Lead Detail.dc.html" style="text-decoration:none;display:grid;grid-template-columns:1.7fr 1.2fr 1fr 1fr .9fr;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid #f1f5f9;cursor:pointer" style-hover="background:#f8fafc"><span style="font:600 13px system-ui;color:#0f2942;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.company }}</span><span style="font:400 12px system-ui;color:#475569">{{ r.owner }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.loc }}</span><span style="font:400 12px system-ui;color:#64748b">{{ r.industry }}</span><span style="justify-self:start;font:700 9px/1 system-ui;letter-spacing:.03em;text-transform:uppercase;background:{{ r.pillBg }};color:{{ r.pillFg }};padding:4px 8px;border-radius:20px">{{ r.status }}</span></a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { w1: 0, w2: 0, f3: 'this', b4: { 0: true }, w5: 0 };
+
+  weeks() { return ['Jun 22', 'Jun 15', 'Jun 8']; }
+
+  data() {
+    return [
+      { company:'DoubleBridge Technologies', owner:'George Wu', loc:'Princeton, NJ', industry:'IT Services', status:'Scheduled', week:'Jun 22' },
+      { company:'MNS Group', owner:'Patrick Connery', loc:'Tampa, FL', industry:'Managed IT', status:'Interested', week:'Jun 22' },
+      { company:'PENMARK Solutions', owner:'Tejas Vora', loc:'Edison, NJ', industry:'Software', status:'Interested', week:'Jun 22' },
+      { company:'aptLogiX', owner:'Sriram Ramakrishnan', loc:'Austin, TX', industry:'IT Consulting', status:'Interested', week:'Jun 22' },
+      { company:'Net Friends', owner:'John Snyder', loc:'Durham, NC', industry:'Managed IT', status:'Follow-up', week:'Jun 22' },
+      { company:'Cascade Systems', owner:'Maria Lopez', loc:'Denver, CO', industry:'IT Services', status:'No answer', week:'Jun 22' },
+      { company:'Brightline Networks', owner:'—', loc:'Reno, NV', industry:'Managed IT', status:'Voicemail', week:'Jun 22' },
+      { company:'Orchard Data', owner:'Tom Baker', loc:'Columbus, OH', industry:'Software', status:'No answer', week:'Jun 22' },
+      { company:'Stonepath IT', owner:'—', loc:'Boise, ID', industry:'IT Services', status:'No number', week:'Jun 22' },
+      { company:'Vertex Managed', owner:'Greg Hall', loc:'Mesa, AZ', industry:'Managed IT', status:'Voicemail', week:'Jun 22' },
+      { company:'Redfield Solutions', owner:'—', loc:'Akron, OH', industry:'IT Consulting', status:'DNC', week:'Jun 22' },
+      { company:'Lakeside Tech', owner:'Anita Rao', loc:'Madison, WI', industry:'Software', status:'No answer', week:'Jun 22' },
+      { company:'Halcyon IT', owner:'Dana White', loc:'Tulsa, OK', industry:'Managed IT', status:'Interested', week:'Jun 15' },
+      { company:'Pinnacle Data', owner:'—', loc:'Omaha, NE', industry:'Software', status:'No answer', week:'Jun 15' },
+      { company:'Ridgeway Systems', owner:'Carl Jensen', loc:'Provo, UT', industry:'IT Services', status:'Follow-up', week:'Jun 15' },
+      { company:'Beacon Cloud', owner:'—', loc:'Spokane, WA', industry:'Managed IT', status:'Voicemail', week:'Jun 15' },
+      { company:'Summit Managed', owner:'Leah Park', loc:'Fargo, ND', industry:'Managed IT', status:'Voicemail', week:'Jun 8' },
+      { company:'Trailhead IT', owner:'Marcus Reed', loc:'Salem, OR', industry:'IT Consulting', status:'Interested', week:'Jun 8' },
+      { company:'Cobalt Software', owner:'—', loc:'Tucson, AZ', industry:'Software', status:'DNC', week:'Jun 8' },
+    ];
+  }
+
+  pill(s) {
+    const m = { Interested:['#dcfce7','#15803d'], Scheduled:['#dbeafe','#1d72b8'], 'Follow-up':['#fef3c7','#b45309'], DNC:['#fde2e1','#c0392b'] };
+    return m[s] || ['#eef1f4', '#64748b'];
+  }
+  deco(arr) { return arr.map(r => { const c = this.pill(r.status); return { ...r, pillBg: c[0], pillFg: c[1] }; }); }
+
+  renderVals() {
+    const ws = this.weeks();
+    const all = this.data();
+    const byWeek = (w) => all.filter(r => r.week === w);
+    const interestedCount = (w) => byWeek(w).filter(r => r.status === 'Interested').length;
+
+    // Option 1 — week tabs
+    const w1 = this.state.w1;
+    const weekTabs1 = ws.map((label, i) => ({
+      label, color: i === w1 ? '#0f2942' : '#94a3b8', bar: i === w1 ? '#1d72b8' : 'transparent',
+      pick: () => this.setState({ w1: i }),
+    }));
+    const list1 = this.deco(byWeek(ws[w1]));
+
+    // Option 2 — dropdown
+    const w2 = this.state.w2;
+    const list2 = this.deco(byWeek(ws[w2]));
+
+    // Option 3 — chips
+    const f3 = this.state.f3;
+    const chipDef = [ { key:'this', label:'This week' }, { key:'last', label:'Last week' }, { key:'all', label:'All time' } ];
+    const chips3 = chipDef.map(c => ({
+      label: c.label, pick: () => this.setState({ f3: c.key }),
+      bg: f3 === c.key ? '#0f2942' : '#fff', fg: f3 === c.key ? '#fff' : '#475569', bd: f3 === c.key ? '#0f2942' : '#e2e8f0',
+    }));
+    let raw3 = f3 === 'this' ? byWeek('Jun 22') : (f3 === 'last' ? byWeek('Jun 15') : all);
+    const list3 = this.deco(raw3);
+
+    // Option 4 — batch cards
+    const b4 = this.state.b4;
+    const tagFor = (w) => w === 'Jun 22' ? 'current' : (w === 'Jun 15' ? 'last week' : '');
+    const batches4 = ws.map((label, i) => {
+      const isOpen = !!b4[i];
+      return {
+        label, tag: tagFor(label), interested: interestedCount(label), isOpen,
+        caret: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', headBg: isOpen ? '#f8fafc' : '#fff',
+        leads: this.deco(byWeek(label)),
+        toggle: () => this.setState(s => ({ b4: { ...s.b4, [i]: !s.b4[i] } })),
+      };
+    });
+
+    // Option 5 — timeline rail
+    const w5 = this.state.w5;
+    const rail5 = ws.map((label, i) => ({
+      label, interested: interestedCount(label), pick: () => this.setState({ w5: i }),
+      bg: i === w5 ? '#eef4fb' : 'transparent', bar: i === w5 ? '#1d72b8' : 'transparent',
+      titleColor: i === w5 ? '#0f2942' : '#475569',
+    }));
+    const list5 = this.deco(byWeek(ws[w5]));
+
+    return {
+      weekTabs1, list1, count1: list1.length, w1prev: () => this.setState(s => ({ w1: Math.min(2, s.w1 + 1) })), w1next: () => this.setState(s => ({ w1: Math.max(0, s.w1 - 1) })),
+      list2, count2: list2.length, setW2: (e) => this.setState({ w2: +e.target.value }),
+      chips3, list3, count3: list3.length,
+      batches4,
+      rail5, list5, count5: list5.length, week5: ws[w5],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Caprae Partners</title>
+<meta name="description" content="Client portal dashboard showing weekly engagement KPIs and lead activity for Caprae Partners.">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #0f2942;
+  background: #f1f5f9;
+  height: 100vh;
+  overflow: hidden;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Layout ─────────────────────────────────── */
+.layout { display: flex; height: 100vh; width: 100%; overflow: hidden; }
+
+/* ── Sidebar ─────────────────────────────────── */
+.sidebar {
+  width: 240px;
+  flex: 0 0 240px;
+  background: #0f2942;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 0;
+}
+.sidebar-logo { padding: 0 24px 22px; }
+.logo-name { font: 800 18px/1 system-ui; letter-spacing: .14em; color: #fff; }
+.logo-sub  { font: 600 10px/1 system-ui; letter-spacing: .36em; color: #5b7da0; margin-top: 6px; }
+.sidebar-divider { height: 1px; background: rgba(255,255,255,.08); margin: 0 18px 16px; }
+.sidebar-menu-label { font: 600 10px/1 system-ui; letter-spacing: .12em; color: #5b7da0; padding: 0 24px 10px; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+
+.nav-item {
+  text-decoration: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #93a7bd;
+  font: 500 13px system-ui;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.nav-item:hover  { background: #15314d; color: #cfe0f0; }
+.nav-item.active { background: #19395a; color: #fff; font-weight: 600; }
+.nav-dot { width: 7px; height: 7px; border-radius: 2px; background: #3f5b78; flex-shrink: 0; }
+.nav-item.active .nav-dot { background: #1d72b8; }
+.nav-active-bar {
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: #1d72b8;
+  border-radius: 0 3px 3px 0;
+}
+
+.sidebar-footer { margin-top: auto; padding: 16px 24px; font: 500 11px/1.5 system-ui; color: #5b7da0; }
+
+/* ── Main column ─────────────────────────────── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ── Topbar ──────────────────────────────────── */
+.topbar {
+  height: 62px;
+  flex: 0 0 auto;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+.topbar-left  { display: flex; align-items: center; gap: 10px; }
+.topbar-co    { font: 600 14px system-ui; color: #0f2942; }
+.topbar-badge {
+  font: 600 10px/1 system-ui;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: #eef4fb;
+  color: #1d72b8;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+
+.demo-btn {
+  background: #eef4fb;
+  color: #1d72b8;
+  border: 1px solid #d7e6f5;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: 600 12px system-ui;
+  cursor: pointer;
+  transition: background .12s;
+}
+.demo-btn:hover { background: #dbeafe; }
+
+.notif-wrap { position: relative; cursor: pointer; width: 20px; height: 20px; flex-shrink: 0; }
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  background: #c0392b;
+  color: #fff;
+  border-radius: 8px;
+  font: 700 10px/16px system-ui;
+  text-align: center;
+  padding: 0 3px;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1d72b8;
+  color: #fff;
+  font: 700 12px system-ui;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Scroll area ─────────────────────────────── */
+.scroll-area { flex: 1; overflow: auto; padding: 28px; }
+.content     { max-width: 980px; margin: 0 auto; }
+
+/* ── Page header ─────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.page-title { font: 700 22px system-ui; color: #0f2942; }
+.page-sub   { font: 400 13px system-ui; color: #64748b; margin-top: 3px; }
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.week-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f1f5f9;
+  border-radius: 7px;
+  color: #0f2942;
+  font: 600 13px system-ui;
+  cursor: pointer;
+  transition: background .12s;
+}
+.week-btn:hover    { background: #e2e8f0; }
+.week-btn:disabled { opacity: .4; cursor: default; }
+.week-label { font: 600 12px system-ui; color: #0f2942; padding: 0 10px; white-space: nowrap; }
+
+/* ── KPI grid ────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.kpi-card { border-radius: 12px; padding: 16px 17px; display: flex; flex-direction: column; gap: 10px; }
+.kpi-lbl  { font: 600 11px/1 system-ui; letter-spacing: .05em; text-transform: uppercase; }
+.kpi-val  { font: 700 28px/1 system-ui; font-variant-numeric: tabular-nums; }
+.kpi-dlt  { font: 600 11px system-ui; }
+
+/* ── Engagements card ────────────────────────── */
+.eng-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-top: 18px; overflow: hidden; }
+
+.eng-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.eng-card-title { font: 700 16px system-ui; color: #0f2942; }
+.eng-card-sub   { font: 400 12px system-ui; color: #64748b; margin-top: 2px; }
+.eng-card-link  { text-decoration: none; font: 600 12px system-ui; color: #1d72b8; white-space: nowrap; }
+.eng-card-link:hover { text-decoration: underline; }
+
+.eng-row:not(:last-child) { border-bottom: 1px solid #f1f5f9; }
+
+.eng-row-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background .1s;
+  user-select: none;
+}
+.eng-row-head:hover { background: #f8fafc; }
+
+.eng-initial {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 16px system-ui;
+}
+.eng-info    { flex: 1; min-width: 0; }
+.eng-co-row  { display: flex; align-items: center; gap: 9px; }
+.eng-co      { font: 600 15px system-ui; color: #0f2942; }
+.eng-pill    { font: 700 10px/1 system-ui; letter-spacing: .03em; text-transform: uppercase; padding: 4px 9px; border-radius: 20px; }
+.eng-note    { font: 400 13px/1.4 system-ui; color: #64748b; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 560px; }
+.eng-meta    { text-align: right; white-space: nowrap; }
+.eng-when    { font: 500 12px system-ui; color: #94a3b8; }
+.eng-caller  { font: 500 12px system-ui; color: #94a3b8; margin-top: 2px; }
+.eng-caret   { flex: 0 0 18px; transition: transform .15s; }
+
+/* ── Expanded detail ─────────────────────────── */
+.eng-detail  { padding: 4px 20px 22px 74px; background: #fbfcfe; }
+.eng-chips   { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font: 500 12px system-ui;
+  color: #334155;
+}
+a.chip { text-decoration: none; color: #1d72b8; cursor: pointer; }
+a.chip:hover { background: #f8faff; }
+
+.det-label { font: 600 11px/1 system-ui; letter-spacing: .05em; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; }
+.det-body  { font: 400 13px/1.5 system-ui; color: #475569; margin-bottom: 14px; }
+.det-notes { font: 400 13px/1.6 system-ui; color: #334155; margin-bottom: 16px; }
+
+.call-block { display: flex; gap: 12px; align-items: flex-start; border-left: 2px solid #e2e8f0; padding-left: 14px; margin-bottom: 16px; }
+.call-head  { display: flex; align-items: center; gap: 8px; }
+.call-name  { font: 600 13px system-ui; color: #0f2942; }
+.call-badge { font: 600 10px/1 system-ui; background: #dcfce7; color: #15803d; padding: 3px 7px; border-radius: 5px; }
+.call-time  { font: 500 12px system-ui; color: #94a3b8; }
+.call-note  { font: 400 13px/1.5 system-ui; color: #475569; margin-top: 5px; }
+
+.view-btn {
+  display: inline-block;
+  background: #0f2942;
+  color: #fff;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font: 600 12px system-ui;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .12s;
+}
+.view-btn:hover { background: #1a3d5c; }
+
+/* ── Toast ───────────────────────────────────── */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 348px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #15803d;
+  border-radius: 12px;
+  box-shadow: 0 16px 44px rgba(15,41,66,.24);
+  padding: 17px;
+  z-index: 80;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.toast-top     { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.toast-title-r { display: flex; align-items: center; gap: 8px; }
+.toast-title   { font: 700 14px system-ui; color: #0f2942; }
+.toast-x       { cursor: pointer; color: #94a3b8; font: 600 18px/1 system-ui; line-height: 1; }
+.toast-body    { font: 400 13px/1.5 system-ui; color: #475569; margin-top: 8px; }
+.toast-chs     { display: flex; gap: 6px; margin-top: 11px; }
+.toast-ch      { font: 600 10px/1 system-ui; letter-spacing: .04em; background: #f1f5f9; color: #64748b; padding: 5px 9px; border-radius: 6px; }
+.toast-acts    { display: flex; gap: 8px; margin-top: 13px; }
+.toast-primary {
+  flex: 1;
+  text-align: center;
+  background: #0f2942;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px;
+  font: 600 12px system-ui;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background .12s;
+}
+.toast-primary:hover { background: #1a3d5c; }
+.toast-secondary {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font: 600 12px system-ui;
+  cursor: pointer;
+  transition: background .12s;
+}
+.toast-secondary:hover { background: #f8fafc; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-name">CAPRAE</div>
+      <div class="logo-sub">PARTNERS</div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-menu-label">MENU</div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item active">
+        <span class="nav-active-bar"></span>
+        <span class="nav-dot"></span>
+        Dashboard
+      </a>
+      <a href="Engagements.dc.html" class="nav-item"><span class="nav-dot"></span>Engagements</a>
+      <a href="Leads.dc.html" class="nav-item"><span class="nav-dot"></span>Leads</a>
+      <a href="Reports.dc.html" class="nav-item"><span class="nav-dot"></span>Weekly Reports</a>
+    </nav>
+    <div class="sidebar-footer">Read-only client portal</div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-co">Cadbury Partners</span>
+        <span class="topbar-badge">Client View</span>
+      </div>
+      <div class="topbar-right">
+        <button class="demo-btn" id="demoBtn">Simulate alert</button>
+        <div class="notif-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="notif-badge">3</span>
+        </div>
+        <div class="avatar">CP</div>
+      </div>
+    </header>
+
+    <!-- Scroll area -->
+    <div class="scroll-area">
+      <div class="content">
+        <!-- Page header -->
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-sub">Here's what we did for you this week</div>
+          </div>
+          <div class="week-nav">
+            <button class="week-btn" id="prevBtn">◀</button>
+            <div class="week-label" id="weekLabel"></div>
+            <button class="week-btn" id="nextBtn">▶</button>
+          </div>
+        </div>
+
+        <!-- KPI grid -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Engagements -->
+        <div class="eng-card">
+          <div class="eng-card-header">
+            <div>
+              <div class="eng-card-title">Recent Engagements</div>
+              <div class="eng-card-sub">Owners who showed interest — newest first. Click a row to expand.</div>
+            </div>
+            <a href="Engagements.dc.html" class="eng-card-link">Go to Engagements →</a>
+          </div>
+          <div id="engList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-top">
+    <div class="toast-title-r">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span class="toast-title">New Engagement</span>
+    </div>
+    <span class="toast-x" id="toastDismiss">×</span>
+  </div>
+  <div class="toast-body"><b style="color:#0f2942">Meridian IT Group</b> just moved to <b style="color:#15803d">Interested</b></div>
+  <div class="toast-chs">
+    <span class="toast-ch">EMAIL</span>
+    <span class="toast-ch">SMS</span>
+    <span class="toast-ch">IN-APP</span>
+  </div>
+  <div class="toast-acts">
+    <a href="Lead Detail.dc.html" class="toast-primary">View lead</a>
+    <button class="toast-secondary" id="toastDismiss2">Dismiss</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ── Data ──────────────────────────────────── */
+  const WEEKS = [
+    { label: 'Jun 22 – Jun 26', hours: 8,  leads: 100, interested: 5, meetings: 1, connect: 22 },
+    { label: 'Jun 15 – Jun 19', hours: 7,  leads: 100, interested: 3, meetings: 1, connect: 20 },
+    { label: 'Jun 8 – Jun 12',  hours: 7,  leads: 100, interested: 4, meetings: 0, connect: 19 },
+  ];
+
+  const ENGS = [
+    { co:'DoubleBridge Technologies', status:'Scheduled',  owner:'George Wu',          title:'Founder & CEO', phone:'(609) 555-0142', email:'gwu@doublebridge.com',  site:'doublebridge.com', firmo:'IT Services · Princeton, NJ · ~$30M revenue · B2B',  note:'Great call — open to structure & partial liquidity. Meeting tentatively booked.',  full:'Great call. ~$10M average revenue, ~30% profit margin, owns 100% of the business. Open to discussing deal structure and partial liquidity. Meeting tentatively booked for next week.', when:'2h ago',    caller:'Kevin', ctime:'Jun 24, 10:12 AM', cnote:'Reached George directly. Walked through the buyer thesis; he was receptive and asked to see a one-pager before the meeting.' },
+    { co:'MNS Group',              status:'Interested',   owner:'Patrick Connery',    title:'Owner',           phone:'(813) 555-0198', email:'pconnery@mnsgroup.com',   site:'mnsgroup.com',    firmo:'Managed IT · Tampa, FL · B2B',                           note:'Owners looking to exit or take investment. Added VP on LinkedIn.',                   full:'Owners are actively looking to either exit or take on investment. Spoke with the VP, added him on LinkedIn, and will follow up early next week.',  when:'5h ago',    caller:'Kevin', ctime:'Jun 24, 9:05 AM',  cnote:'VP picked up. Confirmed ownership is open to a conversation. Sending intro materials.' },
+    { co:'PENMARK Solutions',      status:'Interested',   owner:'Tejas Vora',         title:'Principal',       phone:'(732) 555-0121', email:'tvora@penmark.io',         site:'penmark.io',      firmo:'Software · Edison, NJ · B2B',                            note:'Open to a conversation, following up via email.',                                   full:'Brief but positive chat — open to a conversation. Following up via email to schedule a longer call.',                                               when:'Yesterday', caller:'Kevin', ctime:'Jun 23, 2:48 PM',  cnote:'Caught him between meetings. Asked for an email recap, which has been sent.' },
+    { co:'aptLogiX',               status:'Interested',   owner:'Sriram Ramakrishnan',title:'CEO',             phone:'(512) 555-0177', email:'sriram@aptlogix.com',      site:'aptlogix.com',    firmo:'IT Consulting · Austin, TX · B2B',                       note:'ITAM/ITAD background. Open to a conversation.',                                     full:'Was in a meeting but called back. Strong ITAM/ITAD background. Open to a conversation about strategic options.',                                     when:'Yesterday', caller:'Kevin', ctime:'Jun 23, 11:30 AM', cnote:'Returned our call. Genuinely interested; scheduling a follow-up.' },
+    { co:'Net Friends',            status:'Follow-up',    owner:'John Snyder',        title:'Owner',           phone:'(919) 555-0163', email:'jsnyder@netfriends.com',   site:'netfriends.com',  firmo:'Managed IT · Durham, NC · B2B',                          note:'Not taking investors now, willing to review a short overview.',                     full:'Not taking on investors at the moment, but willing to review a short overview. Worth a lighter-touch follow-up in a quarter.',                      when:'2d ago',    caller:'Kevin', ctime:'Jun 22, 4:15 PM',  cnote:'Polite but not active right now. Agreed to receive a one-page overview.' },
+  ];
+
+  const PILL = {
+    Interested:  ['#dcfce7', '#15803d'],
+    Scheduled:   ['#dbeafe', '#1d72b8'],
+    'Follow-up': ['#fef3c7', '#b45309'],
+  };
+
+  /* ── State ─────────────────────────────────── */
+  let sel  = 0;
+  let open = {};
+
+  /* ── Helpers ───────────────────────────────── */
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── KPI renderer ──────────────────────────── */
+  function renderKPIs() {
+    const w = WEEKS[sel];
+    const p = WEEKS[sel + 1] || w;
+
+    const arrow = d => d > 0 ? '▲' : (d < 0 ? '▼' : '');
+    const col   = d => d > 0 ? '#15803d' : (d < 0 ? '#c0392b' : '#94a3b8');
+
+    function mk(label, cur, prev, hl, suffix, unit) {
+      const d   = cur - prev;
+      const txt = d === 0
+        ? 'no change'
+        : arrow(d) + ' ' + Math.abs(d) + (unit ? ' ' + unit : '') + ' vs last wk';
+      const dc  = hl
+        ? (d > 0 ? '#6ee7a8' : (d < 0 ? '#fca5a5' : '#9db4cb'))
+        : col(d);
+      return `
+        <div class="kpi-card" style="background:${hl?'#0f2942':'#fff'};border:1px solid ${hl?'#0f2942':'#e2e8f0'}">
+          <div class="kpi-lbl" style="color:${hl?'rgba(255,255,255,.7)':'#94a3b8'}">${esc(label)}</div>
+          <div class="kpi-val" style="color:${hl?'#fff':'#0f2942'}">${cur}${suffix||''}</div>
+          <div class="kpi-dlt" style="color:${dc}">${txt}</div>
+        </div>`;
+    }
+
+    document.getElementById('kpiGrid').innerHTML =
+      mk('Total Hours',    w.hours,     p.hours,     false, '',  '')    +
+      mk('Leads Added',    w.leads,     p.leads,     false, '',  '')    +
+      mk('Interested',     w.interested,p.interested,true,  '',  '')    +
+      mk('Meetings Booked',w.meetings,  p.meetings,  false, '',  '')    +
+      mk('Connect Rate',   w.connect,   p.connect,   false, '%', 'pts');
+  }
+
+  /* ── Engagements renderer ──────────────────── */
+  function renderEngs() {
+    const html = ENGS.map((e, i) => {
+      const c      = PILL[e.status] || ['#eef1f4', '#64748b'];
+      const isOpen = !!open[i];
+      const detail = isOpen ? `
+        <div class="eng-detail">
+          <div class="eng-chips">
+            <span class="chip">${esc(e.owner)} · ${esc(e.title)}</span>
+            <span class="chip">📞 ${esc(e.phone)}</span>
+            <a class="chip" href="mailto:${esc(e.email)}">${esc(e.email)}</a>
+            <a class="chip" href="#">LinkedIn ↗</a>
+            <a class="chip" href="#">${esc(e.site)} ↗</a>
+          </div>
+          <div class="det-label">Firmographics</div>
+          <div class="det-body">${esc(e.firmo)}</div>
+          <div class="det-label">Interest notes</div>
+          <div class="det-notes">${esc(e.full)}</div>
+          <div class="det-label">Latest call</div>
+          <div class="call-block">
+            <div>
+              <div class="call-head">
+                <span class="call-name">${esc(e.caller)}</span>
+                <span class="call-badge">CONNECTED</span>
+                <span class="call-time">${esc(e.ctime)}</span>
+              </div>
+              <div class="call-note">${esc(e.cnote)}</div>
+            </div>
+          </div>
+          <a href="Lead Detail.dc.html" class="view-btn">View full lead →</a>
+        </div>` : '';
+
+      return `
+        <div class="eng-row">
+          <div class="eng-row-head" data-idx="${i}">
+            <div class="eng-initial" style="background:${c[0]};color:${c[1]}">${esc(e.co.charAt(0))}</div>
+            <div class="eng-info">
+              <div class="eng-co-row">
+                <span class="eng-co">${esc(e.co)}</span>
+                <span class="eng-pill" style="background:${c[0]};color:${c[1]}">${esc(e.status)}</span>
+              </div>
+              <div class="eng-note">${esc(e.note)}</div>
+            </div>
+            <div class="eng-meta">
+              <div class="eng-when">${esc(e.when)}</div>
+              <div class="eng-caller">${esc(e.caller)}</div>
+            </div>
+            <svg class="eng-caret" style="transform:rotate(${isOpen?90:0}deg)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          ${detail}
+        </div>`;
+    }).join('');
+
+    document.getElementById('engList').innerHTML = html;
+  }
+
+  /* ── Week label + button states ────────────── */
+  function renderWeek() {
+    document.getElementById('weekLabel').textContent = 'Week of ' + WEEKS[sel].label;
+    document.getElementById('prevBtn').disabled = sel >= WEEKS.length - 1;
+    document.getElementById('nextBtn').disabled = sel <= 0;
+  }
+
+  /* ── Full render ───────────────────────────── */
+  function render() {
+    renderWeek();
+    renderKPIs();
+    renderEngs();
+  }
+
+  /* ── Event wiring ──────────────────────────── */
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if (sel < WEEKS.length - 1) { sel++; render(); }
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (sel > 0) { sel--; render(); }
+  });
+
+  // Engagement row toggle — event delegation
+  document.getElementById('engList').addEventListener('click', e => {
+    const head = e.target.closest('.eng-row-head');
+    if (!head) return;
+    const i = parseInt(head.dataset.idx, 10);
+    // Preserve scroll position
+    const area = document.querySelector('.scroll-area');
+    const top  = area.scrollTop;
+    open[i] = !open[i];
+    renderEngs();
+    area.scrollTop = top;
+  });
+
+  // Toast
+  const toast = document.getElementById('toast');
+  document.getElementById('demoBtn').addEventListener('click', () => {
+    toast.classList.add('visible');
+  });
+  function dismissToast() { toast.classList.remove('visible'); }
+  document.getElementById('toastDismiss').addEventListener('click',  dismissToast);
+  document.getElementById('toastDismiss2').addEventListener('click', dismissToast);
+
+  /* ── Init ──────────────────────────────────── */
+  render();
+})();
+</script>
+</body>
+</html>
